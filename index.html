@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>ヨモジ</title>
-<meta name="claude:search" content="ヨモジは、ひらがな4文字のことばを4回以内に当てる毎日1問の言葉パズルゲームです。入力は辞書にあることばとその活用形に限られます。入れた文字ごとに赤・黄・青・グレーの色でヒントが出て、青は正解と同じ「行」を表します。赤い青海波の帯の下に盤面と50音キーボードが並び、結果は絵文字でシェアできます。デイリーワードパズル、ことばあてゲーム。">
-<meta name="description" content="毎日1問、ひらがな4文字のことばを当てるパズル。4回以内に当てて、結果をシェアしよう。">
+<meta name="claude:search" content="ヨモジは、ひらがな4文字のことばを8回以内に当てる毎日1問の言葉パズルゲームです。入力は辞書にあることばとその活用形に限られます。入れた文字ごとに赤・黄・青・グレーの色でヒントが出て、青は正解と同じ「行」を表します。赤い青海波の帯の下に盤面と50音キーボードが並び、結果は絵文字でシェアできます。デイリーワードパズル、ことばあてゲーム。">
+<meta name="description" content="毎日1問、ひらがな4文字のことばを当てるパズル。8回以内に当てて、結果をシェアしよう。">
 <meta property="og:title" content="ヨモジ｜毎日4文字のことばあて">
 <meta property="og:description" content="毎日1問、ひらがな4文字のことばを当てるパズル。">
 <meta property="og:type" content="website">
@@ -23,7 +23,7 @@
   --bg:light-dark(#fbf8f2,#17171b);--ink:light-dark(#1f1d1a,#f1ede6);--sub:light-dark(#6b645a,#a9a39a);
   --panel:light-dark(#ffffff,#222228);--line:light-dark(#d6cebf,#3b3b44);--key:light-dark(#ebe4d6,#303038);
   --shu:#d9432a;--ok:#e0482c;--has:#e3a915;--near:#3c6dc0;--no:light-dark(#8f8a82,#4b4b54);
-  --t:clamp(40px,min(calc((100dvh - 400px)/4.6),19vw),76px)}
+  --t:clamp(34px,min(calc((100dvh - 440px)/8.6),17vw),58px)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%}
@@ -44,7 +44,7 @@ main{flex:1;display:flex;flex-direction:column;align-items:center;justify-conten
 .info b{color:var(--ink)}
 .info .pill{background:var(--near);color:#fff;border-radius:999px;padding:1px 10px;font-size:13px}
 .boardwrap{position:relative;background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:10px;box-shadow:0 6px 0 var(--line)}
-#board{display:grid;grid-template-rows:repeat(4,var(--t));gap:6px}
+#board{display:grid;grid-template-rows:repeat(8,var(--t));gap:6px}
 .row{display:grid;grid-template-columns:repeat(4,var(--t));gap:6px}
 .tile{display:grid;place-items:center;font-size:calc(var(--t)*.52);font-weight:900;border:2px solid var(--line);border-radius:10px;background:var(--bg);transition:transform .12s}
 .tile.fill{border-color:var(--sub);transform:scale(1.04)}
@@ -129,7 +129,7 @@ dialog::backdrop{background:#0008}
   <div class="dlg">
     <button class="x" type="button" data-close aria-label="閉じる">×</button>
     <h2>遊び方</h2>
-    <p>ひらがな<b>4文字</b>のことばを<b>4回以内</b>に当てよう。問題は毎日0時（日本時間）に変わり、みんな同じ問題です。</p>
+    <p>ひらがな<b>4文字</b>のことばを<b>8回以内</b>に当てよう。問題は毎日0時（日本時間）に変わり、みんな同じ問題です。</p>
     <p>答えを入れると、1文字ずつ色が変わってヒントになります。</p>
     <div class="ex"><span class="tile ok">ひ</span><span class="tile has">ま</span><span class="tile near">わ</span><span class="tile no">り</span></div>
     <div class="legend">
@@ -304,7 +304,7 @@ const store = load();
 store.stats ||= { played: 0, wins: 0, streak: 0, max: 0, dist: [0,0,0,0,0,0,0,0], lastWin: null };
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(store)); } catch {} };
 
-const TRIES = 4;
+const TRIES = 8;
 let G; // 今のゲーム
 let romaji = '';
 let busy = false;
@@ -312,7 +312,7 @@ let busy = false;
 function newDaily() {
   const d = today();
   if (!store.daily || store.daily.day !== d) store.daily = { day: d, guesses: [], done: false, won: false };
-  // 8回まで遊べた頃に5回以上入れていた人は、4回で終わったものとして扱う
+  // 保存された回数が上限を超えていたら（回数を変えたとき用）、上限で終わったものとして扱う
   const sd = store.daily;
   if (sd.guesses.length > TRIES) sd.guesses = sd.guesses.slice(0, TRIES);
   if (!sd.done && sd.guesses.length >= TRIES) { sd.done = true; sd.won = false; store.stats.played++; store.stats.streak = 0; save(); }
@@ -434,7 +434,7 @@ function enter() {
   snap();
   setTimeout(() => {
     busy = false; drawKb();
-    if (won) { showStamp(true); toast(['天才！','おみごと！','やったね！','ぎりぎり！'][G.guesses.length - 1]); }
+    if (won) { showStamp(true); toast(['天才！','おみごと！','すばらしい！','やったね！','いい感じ！','なかなか！','ぎりぎり！','セーフ！'][G.guesses.length - 1]); }
     else if (over) toast(`答えは「${G.answer}」でした`, 3200);
     if (over) setTimeout(openStats, won ? 1400 : 1800);
   }, 4 * 180 + 450);
