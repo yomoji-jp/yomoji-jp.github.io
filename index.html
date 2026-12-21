@@ -146,6 +146,7 @@ dialog::backdrop{background:#0008}
       <li>入力できるのは辞書にのっていることばと、その活用形（例：あるいた・たべたい・しずかな）です。カタカナ語はひらがなで（例：らーめん）。</li>
     </ul>
     <p class="credit">ことばの判定には <a href="https://www.edrdg.org/wiki/index.php/JMdict-EDICT_Dictionary_Project" target="_blank" rel="noopener">JMdict</a>（© EDRDG、CC BY-SA 3.0）を使っています。</p>
+    <p class="credit">遊んだ人数を数えるために <a href="https://www.goatcounter.com/" target="_blank" rel="noopener">GoatCounter</a> を使っています（Cookie は使わず、個人を特定する情報は集めません）。</p>
     <p class="credit">© 2026 msms All rights reserved.</p>
     <div class="acts"><button class="btn-shu" type="button" data-close>はじめる</button></div>
   </div>
@@ -297,6 +298,11 @@ fetch('words.txt').then(r => r.ok ? r.text() : Promise.reject(r.status)).then(t 
   if (d.size > 1000) DICT = d;
 }).catch(() => {});
 
+// ---------- アクセス解析（GoatCounter） ----------
+// ページを開いた数は自動で数える。ここではゲームの中のできごとを「イベント」として数える。
+// daily-start / daily-win-3 / daily-lose / practice-… / share-copy / share-x
+function track(name) { try { window.goatcounter?.count?.({ path: name, title: name, event: true }); } catch {} }
+
 // ---------- 保存 ----------
 const KEY = 'yomoji:v1';
 const load = () => { try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch { return {}; } };
@@ -431,6 +437,8 @@ function enter() {
   busy = true;
   drawBoard(G.guesses.length - 1); drawInfo();
   if (G.mode === 'daily') { store.daily = { day: G.day, guesses: G.guesses, done: G.done, won: G.won }; if (over) record(won); save(); }
+  if (G.guesses.length === 1) track(`${G.mode}-start`);
+  if (over) track(`${G.mode}-${won ? 'win-' + G.guesses.length : 'lose'}`);
   snap();
   setTimeout(() => {
     busy = false; drawKb();
@@ -516,7 +524,9 @@ function openStats() {
 }
 $('sActs').addEventListener('click', e => {
   const id = e.target.id;
+  if (id === 'aX') track('share-x');
   if (id === 'aCopy') {
+    track('share-copy');
     const t = shareText();
     Promise.resolve().then(() => navigator.clipboard.writeText(t)).then(() => toast('コピーしました'), () => {
       const b = $('copybox'); b.value = t; b.style.display = 'block'; b.select(); toast('下の文字を長押しでコピーしてね');
@@ -557,5 +567,6 @@ window.claude?.hot?.ready ? window.claude.hot.ready(start) : start(window.claude
 window.__yomoji = { judge, WORDS, answerFor, today, dict: () => DICT };
 }
 </script>
+<script data-goatcounter="https://yomoji-jp.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
 </body>
 </html>
