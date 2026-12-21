@@ -1,0 +1,25 @@
+Copyright (c) 2026 msms
+All rights reserved.
+
+このリポジトリのプログラム・デザイン・画像・文章（下の「例外」を除くすべて）の著作権は、上記の著作者が保有しています。
+ソースコードは閲覧できるように公開していますが、著作者の許可なく、次のことをしてはいけません。
+
+- 全部または一部を複製・改変して、配布や公開をすること
+- これをもとにしたゲームやサービスを公開・販売すること
+
+ゲームを遊ぶこと、結果をシェアすること、ゲームのURLを紹介することは自由です。
+
+例外
+- `words.txt` は JMdict から作ったデータで、CC BY-SA 3.0 で公開しています。詳しくは `WORDS-LICENSE.md` を見てください。
+- 文字の表示に使っているフォント（Zen Maru Gothic）は Google Fonts から読み込んでおり、SIL Open Font License に従います。このリポジトリには含まれていません。
+
+---
+
+Copyright (c) 2026 msms. All rights reserved.
+
+The source code is published for viewing only. No permission is granted to copy, modify,
+distribute, or publish this software or any derivative work without prior written permission
+from the copyright holder. Playing the game and sharing results or links is permitted.
+
+Exceptions: `words.txt` is derived from JMdict and licensed under CC BY-SA 3.0 (see WORDS-LICENSE.md).
+The Zen Maru Gothic font is loaded from Google Fonts under the SIL Open Font License and is not part of this repository.

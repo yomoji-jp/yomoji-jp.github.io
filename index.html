@@ -1,0 +1,561 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ヨモジ</title>
+<meta name="claude:search" content="ヨモジは、ひらがな4文字のことばを4回以内に当てる毎日1問の言葉パズルゲームです。入力は辞書にあることばとその活用形に限られます。入れた文字ごとに赤・黄・青・グレーの色でヒントが出て、青は正解と同じ「行」を表します。赤い青海波の帯の下に盤面と50音キーボードが並び、結果は絵文字でシェアできます。デイリーワードパズル、ことばあてゲーム。">
+<meta name="description" content="毎日1問、ひらがな4文字のことばを当てるパズル。4回以内に当てて、結果をシェアしよう。">
+<meta property="og:title" content="ヨモジ｜毎日4文字のことばあて">
+<meta property="og:description" content="毎日1問、ひらがな4文字のことばを当てるパズル。">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://yomoji-jp.github.io/">
+<meta property="og:image" content="https://yomoji-jp.github.io/ogp.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#d9432a">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@500;700;900&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+  --bg:light-dark(#fbf8f2,#17171b);--ink:light-dark(#1f1d1a,#f1ede6);--sub:light-dark(#6b645a,#a9a39a);
+  --panel:light-dark(#ffffff,#222228);--line:light-dark(#d6cebf,#3b3b44);--key:light-dark(#ebe4d6,#303038);
+  --shu:#d9432a;--ok:#e0482c;--has:#e3a915;--near:#3c6dc0;--no:light-dark(#8f8a82,#4b4b54);
+  --t:clamp(40px,min(calc((100dvh - 400px)/4.6),19vw),76px)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Zen Maru Gothic","Hiragino Maru Gothic ProN","Yu Gothic",sans-serif;overflow-x:clip;display:flex;flex-direction:column;-webkit-tap-highlight-color:transparent}
+button{font:inherit;color:inherit;cursor:pointer;border:0}
+button:focus-visible,a:focus-visible{outline:3px solid var(--near);outline-offset:2px}
+header{background:var(--shu) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='48' height='24'%3E%3Cg fill='%23d9432a' stroke='%23f08a72' stroke-width='1.6'%3E%3Cg id='w'%3E%3Ccircle r='22'/%3E%3Ccircle r='16'/%3E%3Ccircle r='10'/%3E%3Ccircle r='4'/%3E%3C/g%3E%3Cuse href='%23w' x='48'/%3E%3Cuse href='%23w' x='24' y='12'/%3E%3Cuse href='%23w' y='24'/%3E%3Cuse href='%23w' x='48' y='24'/%3E%3C/g%3E%3C/svg%3E") repeat;color:#fff;padding:10px max(16px,env(safe-area-inset-left,0px));display:flex;align-items:center;gap:10px;flex-wrap:nowrap;box-shadow:0 2px 0 #b3321c}
+.brand{display:flex;align-items:center;gap:10px;margin-right:auto;background:var(--shu);padding:4px 12px 4px 6px;border-radius:12px}
+.mark{display:grid;grid-template-columns:repeat(2,14px);gap:3px;padding:4px;background:#fff;border-radius:7px}
+.mark i{width:14px;height:14px;border-radius:3px}
+h1{margin:0;font-size:34px;line-height:1.05;font-weight:900;letter-spacing:.04em}
+.tag{font-size:13px;opacity:.95;display:block;font-weight:700;letter-spacing:0}
+nav{display:flex;gap:6px}
+nav button{background:#fff;color:#b3321c;font-weight:700;font-size:14px;min-height:40px;padding:0 13px;border-radius:999px;box-shadow:0 2px 0 #b3321c}
+nav button[aria-pressed=true]{background:#1f1d1a;color:#fff}
+main{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:space-between;gap:10px;padding:10px 8px max(10px,env(safe-area-inset-bottom,0px));width:100%;max-width:560px;margin:0 auto}
+.info{font-size:14px;color:var(--sub);font-weight:700;display:flex;gap:10px;align-items:center}
+.info b{color:var(--ink)}
+.info .pill{background:var(--near);color:#fff;border-radius:999px;padding:1px 10px;font-size:13px}
+.boardwrap{position:relative;background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:10px;box-shadow:0 6px 0 var(--line)}
+#board{display:grid;grid-template-rows:repeat(4,var(--t));gap:6px}
+.row{display:grid;grid-template-columns:repeat(4,var(--t));gap:6px}
+.tile{display:grid;place-items:center;font-size:calc(var(--t)*.52);font-weight:900;border:2px solid var(--line);border-radius:10px;background:var(--bg);transition:transform .12s}
+.tile.fill{border-color:var(--sub);transform:scale(1.04)}
+.tile.cur{border-color:var(--ink)}
+.tile.pend{color:var(--sub);font-size:calc(var(--t)*.36)}
+.tile.ok,.tile.has,.tile.near,.tile.no{color:#fff;border-color:transparent}
+.ok{background:var(--ok)!important}.has{background:var(--has)!important}.near{background:var(--near)!important}.no{background:var(--no)!important}
+.tile.flip{animation:flip .5s ease both}
+@keyframes flip{0%{transform:rotateX(0)}50%{transform:rotateX(90deg)}100%{transform:rotateX(0)}}
+.row.shake{animation:shake .4s}
+@keyframes shake{20%,60%{transform:translateX(-6px)}40%,80%{transform:translateX(6px)}}
+.stamp{position:absolute;right:-14px;top:-18px;width:96px;height:96px;border:5px double var(--shu);color:var(--shu);border-radius:50%;display:grid;place-items:center;font-weight:900;font-size:26px;line-height:1;text-align:center;background:color-mix(in srgb,var(--panel) 85%,transparent);transform:rotate(-14deg);pointer-events:none;opacity:0}
+.stamp.on{animation:stamp .45s cubic-bezier(.2,1.6,.4,1) forwards}
+.stamp small{display:block;font-size:12px;margin-top:3px}
+@keyframes stamp{0%{opacity:0;transform:rotate(-14deg) scale(2.2)}100%{opacity:1;transform:rotate(-14deg) scale(1)}}
+#kb{display:grid;grid-template-columns:1.35fr repeat(10,minmax(0,1fr));gap:4px;width:100%}
+#kb button{min-height:clamp(36px,5.6dvh,50px);background:var(--key);border-radius:8px;font-weight:700;font-size:clamp(15px,4.4vw,20px);padding:0;box-shadow:0 2px 0 var(--line);touch-action:manipulation}
+#kb button:active{transform:translateY(2px);box-shadow:none}
+#kb button.ok,#kb button.has,#kb button.no{color:#fff;box-shadow:none}
+#kb .fn{font-size:13px;line-height:1.1;background:var(--ink);color:var(--bg)}
+#kb .enter{background:var(--shu);color:#fff;font-size:15px;writing-mode:vertical-rl;letter-spacing:.2em}
+#kb .gap{visibility:hidden}
+#toast{position:fixed;left:50%;top:88px;transform:translateX(-50%);display:flex;flex-direction:column;gap:6px;z-index:30;pointer-events:none}
+#toast div{background:var(--ink);color:var(--bg);font-weight:700;padding:10px 18px;border-radius:10px;font-size:15px;white-space:nowrap;animation:fade 2.2s forwards}
+@keyframes fade{0%,80%{opacity:1}100%{opacity:0}}
+dialog{border:0;border-radius:20px;padding:0;background:var(--panel);color:var(--ink);width:min(440px,calc(100% - 24px));max-height:calc(100% - 24px);box-shadow:0 20px 60px #0006}
+dialog::backdrop{background:#0008}
+.dlg{padding:22px 20px 20px;position:relative}
+.dlg h2{margin:0 0 12px;font-size:24px;line-height:1.1}
+.x{position:absolute;right:8px;top:8px;width:44px;height:44px;border-radius:50%;background:var(--key);font-size:20px}
+.dlg p,.dlg li{font-size:15px;margin:6px 0}
+.dlg ul{padding-left:1.2em;margin:8px 0}
+.ex{display:flex;gap:5px;margin:10px 0 4px}
+.ex .tile{--t:40px;width:40px;height:40px;font-size:21px}
+.credit{font-size:13px!important;color:var(--sub)}.credit a{color:inherit}
+.legend{display:grid;grid-template-columns:28px 1fr;gap:8px 10px;align-items:center;margin:12px 0}
+.legend i{width:28px;height:28px;border-radius:7px}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);text-align:center;margin:6px 0 14px}
+.stats b{display:block;font-size:30px;line-height:1.1}
+.stats span{font-size:13px;color:var(--sub)}
+.dist{display:grid;gap:4px;margin-bottom:14px}
+.dist div{display:grid;grid-template-columns:16px 1fr;gap:8px;align-items:center;font-size:14px;font-weight:700}
+.dist s{text-decoration:none;display:block;background:var(--no);color:#fff;text-align:right;padding:1px 8px;border-radius:5px;min-width:26px}
+.dist s.me{background:var(--ok)}
+.answer{text-align:center;font-size:15px;margin:0 0 12px}
+.answer b{display:block;font-size:34px;letter-spacing:.15em;color:var(--shu)}
+.acts{display:flex;gap:8px;flex-wrap:wrap}
+.acts>*{flex:1 1 140px;min-height:48px;border-radius:12px;font-weight:900;font-size:16px;display:grid;place-items:center;text-decoration:none}
+.btn-shu{background:var(--shu);color:#fff}
+.btn-ink{background:var(--ink);color:var(--bg)}
+.btn-key{background:var(--key)}
+.next{text-align:center;color:var(--sub);font-size:14px;margin-top:12px}
+.next b{color:var(--ink);font-size:20px;font-variant-numeric:tabular-nums}
+#copybox{width:100%;height:120px;font:15px/1.4 inherit;margin-top:10px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);padding:8px;display:none}
+@media(max-width:460px){header{padding-block:8px}h1{font-size:26px}.tag{display:none}.mark{grid-template-columns:repeat(2,10px)}.mark i{width:10px;height:10px}nav{gap:5px}nav button{padding:0 10px;font-size:13px;min-height:38px}.stamp{width:80px;height:80px;font-size:22px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.stamp.on{opacity:1}}
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">
+    <span class="mark" aria-hidden="true"><i class="ok"></i><i class="has"></i><i class="near"></i><i class="no"></i></span>
+    <h1>ヨモジ<span class="tag">毎日4文字のことばあて</span></h1>
+  </div>
+  <nav>
+    <button id="bHelp" type="button">遊び方</button>
+    <button id="bStats" type="button">成績</button>
+    <button id="bMode" type="button" aria-pressed="false">練習</button>
+  </nav>
+</header>
+<main>
+  <div class="info" id="info">読み込み中…</div>
+  <div class="boardwrap">
+    <div id="board" aria-label="盤面"></div>
+    <div class="stamp" id="stamp" aria-hidden="true"><div>正解<small id="stampN"></small></div></div>
+  </div>
+  <div id="kb" aria-label="50音キーボード"></div>
+</main>
+<div id="toast" role="status" aria-live="polite"></div>
+
+<dialog id="dHelp">
+  <div class="dlg">
+    <button class="x" type="button" data-close aria-label="閉じる">×</button>
+    <h2>遊び方</h2>
+    <p>ひらがな<b>4文字</b>のことばを<b>4回以内</b>に当てよう。問題は毎日0時（日本時間）に変わり、みんな同じ問題です。</p>
+    <p>答えを入れると、1文字ずつ色が変わってヒントになります。</p>
+    <div class="ex"><span class="tile ok">ひ</span><span class="tile has">ま</span><span class="tile near">わ</span><span class="tile no">り</span></div>
+    <div class="legend">
+      <i class="ok"></i><span><b>赤</b>：文字も場所も正解</span>
+      <i class="has"></i><span><b>黄</b>：その文字は入っているが、場所がちがう</span>
+      <i class="near"></i><span><b>青</b>：この場所の正解と同じ「行」の文字（例：わ→を・ん、か→き・が）</span>
+      <i class="no"></i><span><b>グレー</b>：その文字は使われていない</span>
+    </div>
+    <ul>
+      <li>「ゃ」「っ」などの小さい字、「が」などの濁音もそれぞれ1文字です。</li>
+      <li>「小゛゜」キーで、直前の文字を濁点・半濁点・小さい字に変えられます。</li>
+      <li>パソコンなら日本語入力をオフにして、ローマ字でそのまま打てます（Enterで決定）。</li>
+      <li>右上の「練習」で、何回でも遊べるランダム問題に切り替わります。</li>
+      <li>入力できるのは辞書にのっていることばと、その活用形（例：あるいた・たべたい・しずかな）です。カタカナ語はひらがなで（例：らーめん）。</li>
+    </ul>
+    <p class="credit">ことばの判定には <a href="https://www.edrdg.org/wiki/index.php/JMdict-EDICT_Dictionary_Project" target="_blank" rel="noopener">JMdict</a>（© EDRDG、CC BY-SA 3.0）を使っています。</p>
+    <p class="credit">© 2026 msms All rights reserved.</p>
+    <div class="acts"><button class="btn-shu" type="button" data-close>はじめる</button></div>
+  </div>
+</dialog>
+
+<dialog id="dStats">
+  <div class="dlg">
+    <button class="x" type="button" data-close aria-label="閉じる">×</button>
+    <h2 id="sTitle">成績</h2>
+    <div id="sAnswer"></div>
+    <div class="stats" id="sNums"></div>
+    <div class="dist" id="sDist"></div>
+    <div class="acts" id="sActs"></div>
+    <textarea id="copybox" readonly aria-label="シェア用テキスト"></textarea>
+    <div class="next" id="sNext"></div>
+  </div>
+</dialog>
+
+<script>
+{
+// ---------- ことば（ひらがな4文字） ----------
+const RAW = `あおぞら あさがお あまぐも あめふり あいさつ あしあと あめだま あやとり あんない あおむし あくしゅ あじさい あまえび あさつゆ あきかぜ あおいろ
+いちょう いなずま いろがみ いのしし いけばな いもうと いちばん いちにち いしだん いどばた いりぐち いぬごや いしころ いねかり
+うぐいす うみかぜ うらない うんどう うたごえ うめぼし うどんや うずまき うちゅう うみがめ
+えんそく えんぴつ えだまめ えきまえ えんにち えりまき
+おにぎり おまつり おみやげ おとうと おもちゃ おまもり おりがみ おんがく おふとん おしばい おひさま おいなり おんせん おおかみ おもいで おんどり おしごと おおぞら おはなし おみくじ
+かまくら かみなり かいだん かいもの かなづち かまぼこ からあげ かんづめ かきぞめ かんばん かぼちゃ かわせみ かいがら かすてら かけっこ かみさま かさぶた かつどん からかさ がっこう
+きつつき きんぎょ きゅうり きつねび きせかえ きんいろ きたかぜ きりかぶ きゃべつ
+くちぶえ くつした くすのき くじびき くまのみ くわがた くさもち くだもの くちびる くつばこ
+けしごむ けいさつ けんだま けしょう
+こがらし ことわざ こおろぎ こくばん こうえん こめつぶ こうばん こづつみ こむぎこ こまいぬ こいびと こんだて
+さかなや さかみち さくもつ さんかく さんすう さむらい さざなみ ざぶとん さかずき さいころ
+しゃしん しまうま しおかぜ しりとり しょうぎ しろくま しんぶん しらたき しんじゅ じてんき
+すいとう すなはま すきやき すずむし すいせん すいえい すずらん
+せんたく せんせい せんべい せきはん
+そらまめ そうじき そろばん そよかぜ そうめん そらいろ
+たいやき たけのこ たんぽぽ たこあげ たなばた たけうま たいそう たこやき たまねぎ たんけん たいふう ためいき
+ちゃわん ちかてつ ちえのわ ちょきん
+つなひき つけもの つりばし つりざお
+てぶくろ てんぷら てつぼう てちょう てっぺん でんしゃ てっぱん てんごく
+ともだち どんぐり とびばこ どうぶつ とうだい ともしび とらねこ
+なわとび なのはな なっとう ながぐつ なつぞら なかよし
+にんじん にわとり にじいろ にほんご にんじゃ にしかぜ
+ぬかづけ
+ねこじた ねぶくろ
+のりまき のこぎり のらねこ のどあめ のりもの のうさぎ
+はなびら はるかぜ はちみつ はみがき はねつき はつゆめ はくさい はなたば はやおき はなよめ はらまき
+ひまわり ひこうき ひらがな ひなどり ひきだし ひこぼし
+ふうせん ふくろう ふでばこ ふうりん ふるさと ふりかけ ふくびき ふみきり ぶらんこ
+べんとう へそくり
+ほしぞら ほうせき ほおずき ほっぺた ほんだな ほしがき ほたるび
+まないた まめまき まきずし まいにち まんげつ まつたけ
+みずうみ みつばち みそしる みのむし みずたま みかづき みちくさ みずまき
+むぎちゃ むしかご むらさき
+めざまし めかくし めんどり
+もちつき ものさし ももいろ
+やきいも やまびこ やきそば やきとり やどかり やねうら やじるし やまみち
+ゆうやけ ゆうびん ゆりかご ゆうがた ゆきぐに ゆうだち ゆびきり
+よこづな よみかき よふかし ようかん よこがお よくばり
+らくがき らいめい
+りょうり りょかん
+るすばん るりいろ
+れんこん
+ろうそく
+わたあめ わりばし`;
+// 追加分（第303回以降）。過去・今日の問題が変わらないよう、RAW の後ろにつなげる。新しいことばは RAW2 の末尾に足す。
+const RAW2 = `あかつき あみもの あまがさ あげもの あぶらえ あさがた あまみず あめんぼ あわゆき あまだれ あいかぎ あぜみち あまぐり あきばれ あさなぎ あまもり
+あんこう あおしそ あおのり あんぱん あしもと いけがき いしがき いぬかき いのこり いもほり いいわけ いきもの いたずら いちじく いちまい いねむり
+いもむし いせえび いかすみ いたまえ いとまき うたたね うちあげ うちみず うまごや うみねこ うめしゅ うらにわ うんめい うぶごえ うどんこ えきべん
+えんがわ えんとつ えんげい えいよう えいせい えきいん えびせん おおあめ おおゆき おきもの おしいれ おしぼり おそなえ おつかい おてだま おでかけ
+おどりば おねしょ おはじき おむすび おやゆび おりもの おおなみ おしるこ おたふく おどりこ おふろば おみこし おりひめ おんせい おうさま おうごん
+おうえん かいすい かいてん かおいろ かけじく かたみち かどまつ かなぶん かばやき かやぶき かんがえ かんてん かんぱい かんむり かいとう かくれが
+かけごえ かげろう かぜひき かたかな かっこう かみそり かんきり かいぞく がいこく がくせい がくたい がまぐち きくらげ きずぐち きたぐに きゅうす
+きりさめ きんかん ぎんいろ ぎんなん ぎょうざ きんじょ きんとん きんせい きゅうか くさばな くさむら くすだま くちべに くつずれ くろしお くろまめ
+くうこう くさぶえ くちなし くまぜみ くろねこ くろかみ くりいろ けいかく けいさん けいれい けっこん けんどう けんぶつ げたばこ げんかん げんこつ
+げんまい けっせき けんこう こうちゃ こうもり こうよう こしかけ こそだて こづかい こなゆき こはるび こぶまき こまどり こもれび ごまだれ ごまあえ
+ごみばこ ごちそう さいほう さとやま さよなら ざりがに さんばし さいせん さかだち ささぶね ささのは さしいれ さつたば さみだれ ざっそう さいしょ
+さくぶん さわがに しいたけ しかえし したじき したまち しなもの しばいぬ しぶがき しもやけ しゃかい しゃもじ しゅげい しょうが しょうじ しょくじ
+しらうお しらかば しろうと しんごう しんせつ しんまい しんゆう しんりん じしゃく じょうぎ じょうろ じんじゃ しまぐに しょうゆ すいしゃ すいでん
+すいどう すいへい すいみん すいもの すうがく すえっこ すぎのき すごろく すのもの すりばち すりきず すいれん せいかつ せいふく せいめい せきどう
+せきたん せっけん せつぶん せともの せんこう せんしゅ せんとう せんぬき ぜんざい ぜんまい せきしょ そうしき そうだん そでぐち そとがわ そばかす
+そばつゆ ぞうきん そうげん そくたつ たいいく たいかい だいこん たいまつ たいよう たかとび たくあん たけやぶ たちばな たつまき たてもの たにがわ
+たねまき たのしみ たびびと たまいれ たまむし だいふく たかしお たけざお たそがれ たちうお だちょう だいがく たいおん ちかみち ちきゅう ちゃいろ
+ちゃつみ ちゃのま ちゅうか ちょうし ちりがみ ちりとり つうがく つけめん つちのこ つのぶえ つまさき つめきり つゆくさ つりかわ つりぼり つうしん
+ていえん ていしゃ ていでん てがかり てつどう てっきん てつだい てっぽう てぬぐい てのひら てばさき てみやげ てんさい てんすう てんせん でんせつ
+てりやき どうくつ とこのま としうえ としこし としより とちのき とっくり となかい とびうお とまりぎ とりかご とりにく どろぼう とんかつ とうろう
+どくしょ どうぞう どんぶり とびいし ないしょ なかにわ なきむし なぞなぞ なでしこ ななくさ なべぶた なみのり なわばり ながそで なつくさ にがおえ
+にくまん にじます にっこう にんぎょ ぬいもの ぬりもの ぬれえん ねったい ねりけし ねんれい ねんまつ のみもの のりかえ のうみん のきさき のじぎく
+はいいろ はいしゃ ばいてん はこにわ はごいた はたおり はちうえ はつなつ はっけん はつゆき はなぞの はなまる はなみず はばたき はまぐり はまなす
+はやくち はやぶさ はるさめ はるまき はんせい はんぶん はくしゅ はなみち はぶらし はらっぱ はりがね ばらいろ ばんぐみ ばんごう はちまき はつおん
+はなうた ひあたり ひきざん ひざかけ ひしもち ひだまり ひなぎく ひのまる ひやむぎ ひるがお びじゅつ ひきにく ひとこと ひとくち ふうけい ふうしゃ
+ふうとう ふかひれ ふなたび ふなのり ふみだい ふゆぞら ふるほん ぶたにく ふじだな ふろしき ぶたじる ふとまき ふきだし へいねつ へんしん べっそう
+べにばな べんごし ほうそう ほうたい ほうがく ほうこう ほおべに ほしくず ほらあな ほらがい ほんもの ほんやく ぼうけん ぼうさい ぼたもち ほんばこ
+ほおづえ ぼんさい まいあさ まいとし まえがみ まごころ まちかど まつかぜ まつばら まなびや まねごと まめつぶ まよなか まんなか まんぷく まっちゃ
+まごのて まじない みずあめ みずいろ みずがめ みずぎわ みずなす みたらし みちしお みちばた みつまめ みはらし みみかき みみたぶ みつあみ みなもと
+むぎわら むしとり むしやき むかえび むらびと めいじん めいぶつ めぐすり めんるい めんぼう めいげつ めいさく もくざい もちごめ ものおき ものまね
+ももひき もりそば もんだい もみがら もくせい もみのき やきにく やきもち やくそく やしのみ やぶさめ やまいも やまおく やまぶき やまでら やまねこ
+やまばと やりなげ やまどり やじうま やつはし やまかじ ゆうぐれ ゆうれい ゆかした ゆきかき ゆきぐも ゆきどけ ゆきみち ゆどうふ ゆびさき ゆびぶえ
+ゆうづき ゆうなぎ ゆきやま ゆくすえ よいやみ ようがし ようかい ようふく よくしつ よこみち よせなべ よつかど よびごえ よびりん よめいり よりみち
+よろこび よわむし よせがき らくのう らいねん りょうし りょうて るすでん れいせい れっしゃ れんらく ろうじん ろくおん ろじうら ろうどう わかもの
+わくせい わらぐつ わかざり わたいれ わらぶき わんぱく わしょく`;
+const pick = t => [...new Set(t.split(/\s+/).filter(w => [...w].length === 4 && w !== 'じてんき'))];
+const W1 = pick(RAW), W2 = pick(RAW2).filter(w => !W1.includes(w));
+const WORDS = [...W1, ...W2];
+
+// ---------- 文字の情報 ----------
+const COLS = [ // 右から あ か さ … わ（表示は左にわ）
+  ['あ','い','う','え','お'],['か','き','く','け','こ'],['さ','し','す','せ','そ'],['た','ち','つ','て','と'],
+  ['な','に','ぬ','ね','の'],['は','ひ','ふ','へ','ほ'],['ま','み','む','め','も'],['や','','ゆ','','よ'],
+  ['ら','り','る','れ','ろ'],['わ','を','ん','ー','']];
+const CYCLE = ['かが','きぎ','くぐ','けげ','こご','さざ','しじ','すず','せぜ','そぞ','ただ','ちぢ','つっづ','てで','とど',
+  'はばぱ','ひびぴ','ふぶぷ','へべぺ','ほぼぽ','あぁ','いぃ','うぅ','えぇ','おぉ','やゃ','ゆゅ','よょ','わゎ'];
+const BASE = {}; // 変化形 → 基本の字
+CYCLE.forEach(g => [...g].forEach(c => BASE[c] = g[0]));
+const ROW = {}; // 字 → 行番号
+COLS.forEach((col, i) => col.forEach(c => { if (c) ROW[c] = c === 'ん' ? 'n' : c === 'ー' ? 'bar' : i; }));
+const rowOf = c => ROW[BASE[c] || c];
+const VALID = new Set([...Object.keys(ROW), ...Object.keys(BASE)]);
+
+// 判定：ok（赤）> has（黄）> near（青）> no（グレー）
+function judge(guess, answer) {
+  const g = [...guess], a = [...answer], res = Array(4).fill('no'), left = {};
+  g.forEach((c, i) => { if (c === a[i]) res[i] = 'ok'; else left[a[i]] = (left[a[i]] || 0) + 1; });
+  g.forEach((c, i) => {
+    if (res[i] === 'ok') return;
+    if (left[c]) { res[i] = 'has'; left[c]--; }
+    else if (rowOf(c) === rowOf(a[i])) res[i] = 'near';
+  });
+  return res;
+}
+
+// ---------- 日付・問題 ----------
+const DAY = 864e5, JST = 9 * 3600e3;
+const today = () => Math.floor((Date.now() + JST) / DAY);
+const START = Math.floor(Date.UTC(2026, 11, 21) / DAY);
+function rng(seed) { return () => { seed |= 0; seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+const shuffle = (list, seed) => { const r = rng(seed), o = list.slice(); for (let i = o.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [o[i], o[j]] = [o[j], o[i]]; } return o; };
+const ORDER = [...shuffle(W1, 20261221), ...shuffle(W2, 20270101)];
+const puzzleNo = d => d - START + 1;
+const answerFor = d => ORDER[((puzzleNo(d) - 1) % ORDER.length + ORDER.length) % ORDER.length];
+const fmtDay = d => { const t = new Date(d * DAY); return `${t.getUTCMonth() + 1}月${t.getUTCDate()}日`; };
+
+// ---------- 入力チェック用の辞書（words.txt：4文字ずつ区切りなしで並ぶ） ----------
+// 読み込めないときは、どんな4文字でも入力できるようにする。
+let DICT = null;
+fetch('words.txt').then(r => r.ok ? r.text() : Promise.reject(r.status)).then(t => {
+  t = t.trim(); const d = new Set();
+  for (let i = 0; i + 4 <= t.length; i += 4) d.add(t.slice(i, i + 4));
+  if (d.size > 1000) DICT = d;
+}).catch(() => {});
+
+// ---------- 保存 ----------
+const KEY = 'yomoji:v1';
+const load = () => { try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch { return {}; } };
+const store = load();
+store.stats ||= { played: 0, wins: 0, streak: 0, max: 0, dist: [0,0,0,0,0,0,0,0], lastWin: null };
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(store)); } catch {} };
+
+const TRIES = 4;
+let G; // 今のゲーム
+let romaji = '';
+let busy = false;
+
+function newDaily() {
+  const d = today();
+  if (!store.daily || store.daily.day !== d) store.daily = { day: d, guesses: [], done: false, won: false };
+  // 8回まで遊べた頃に5回以上入れていた人は、4回で終わったものとして扱う
+  const sd = store.daily;
+  if (sd.guesses.length > TRIES) sd.guesses = sd.guesses.slice(0, TRIES);
+  if (!sd.done && sd.guesses.length >= TRIES) { sd.done = true; sd.won = false; store.stats.played++; store.stats.streak = 0; save(); }
+  return { mode: 'daily', day: d, answer: answerFor(d), cur: [], ...store.daily };
+}
+function newPractice() {
+  let a; do { a = WORDS[Math.floor(Math.random() * WORDS.length)]; } while (G && a === G.answer);
+  return { mode: 'practice', answer: a, guesses: [], done: false, won: false, cur: [] };
+}
+
+// ---------- 描画 ----------
+const $ = id => document.getElementById(id);
+const board = $('board'), kb = $('kb');
+
+function drawBoard(revealRow = -1) {
+  let h = '';
+  for (let r = 0; r < TRIES; r++) {
+    h += `<div class="row" data-r="${r}">`;
+    const g = G.guesses[r];
+    for (let i = 0; i < 4; i++) {
+      if (g) {
+        const res = judge(g, G.answer)[i];
+        const anim = r === revealRow ? ` flip" style="animation-delay:${i * 0.18}s;--d:${i}` : '';
+        h += `<div class="tile ${r === revealRow ? '' : res}${anim}" data-res="${res}">${[...g][i]}</div>`;
+      } else if (r === G.guesses.length && !G.done) {
+        const c = G.cur[i];
+        if (c) h += `<div class="tile fill">${c}</div>`;
+        else if (i === G.cur.length && romaji) h += `<div class="tile cur pend">${romaji}</div>`;
+        else h += `<div class="tile${i === G.cur.length ? ' cur' : ''}"></div>`;
+      } else h += '<div class="tile"></div>';
+    }
+    h += '</div>';
+  }
+  board.innerHTML = h;
+  if (revealRow >= 0) {
+    board.querySelectorAll(`.row[data-r="${revealRow}"] .tile`).forEach((t, i) => {
+      setTimeout(() => t.classList.add(t.dataset.res), i * 180 + 250);
+    });
+  }
+}
+
+function keyStatus() {
+  const st = {}, rank = { ok: 3, has: 2, no: 1 };
+  G.guesses.forEach(g => judge(g, G.answer).forEach((r, i) => {
+    const c = [...g][i], s = r === 'near' ? 'no' : r;
+    if ((rank[s] || 0) > (rank[st[c]] || 0)) st[c] = s;
+  }));
+  return st;
+}
+
+function drawKb() {
+  const st = keyStatus();
+  let h = '<button class="fn" data-k="del" style="grid-column:1;grid-row:1">けす</button>'
+        + '<button class="fn" data-k="cyc" style="grid-column:1;grid-row:2" aria-label="濁点・半濁点・小さい字">小<br>゛゜</button>'
+        + '<button class="enter" data-k="ent" style="grid-column:1;grid-row:3/span 3">決定</button>';
+  COLS.forEach((col, i) => col.forEach((c, r) => {
+    const pos = `grid-column:${11 - i};grid-row:${r + 1}`;
+    h += c ? `<button class="${st[c] || ''}" data-k="${c}" style="${pos}">${c}</button>` : `<span class="gap" style="${pos}"></span>`;
+  }));
+  kb.innerHTML = h;
+}
+
+function drawInfo() {
+  const mb = $('bMode');
+  mb.setAttribute('aria-pressed', G.mode === 'practice');
+  mb.textContent = G.mode === 'practice' ? '今日の問題' : '練習';
+  $('info').innerHTML = G.mode === 'daily'
+    ? `<b>第${puzzleNo(G.day)}回</b><span>${fmtDay(G.day)}</span><span>${G.guesses.length}/${TRIES}回</span>`
+    : `<span class="pill">練習モード</span><span>${G.guesses.length}/${TRIES}回</span>`;
+}
+
+function drawAll(revealRow) { drawBoard(revealRow); drawKb(); drawInfo(); showStamp(false); }
+
+function toast(msg, ms = 2200) {
+  const d = document.createElement('div'); d.textContent = msg; $('toast').appendChild(d);
+  setTimeout(() => d.remove(), ms);
+}
+function shake() {
+  const r = board.querySelector(`.row[data-r="${G.guesses.length}"]`);
+  if (!r) return; r.classList.remove('shake'); void r.offsetWidth; r.classList.add('shake');
+}
+function showStamp(on) {
+  const s = $('stamp');
+  s.classList.toggle('on', on);
+  if (on) $('stampN').textContent = `${G.guesses.length}回目`;
+}
+
+// ---------- 入力 ----------
+function type(c) {
+  if (G.done || busy || G.cur.length >= 4) return;
+  G.cur.push(c); drawBoard(); snap();
+}
+function del() {
+  if (G.done || busy) return;
+  if (romaji) romaji = romaji.slice(0, -1); else G.cur.pop();
+  drawBoard(); snap();
+}
+function cyc() {
+  if (G.done || busy || !G.cur.length) return;
+  const last = G.cur[G.cur.length - 1], g = CYCLE.find(x => x.includes(last));
+  if (!g) return;
+  const k = [...g]; G.cur[G.cur.length - 1] = k[(k.indexOf(last) + 1) % k.length];
+  drawBoard(); snap();
+}
+function enter() {
+  if (G.done || busy) return;
+  if (romaji === 'n') { romaji = ''; type('ん'); }
+  if (G.cur.length < 4) { toast('4文字入れてね'); shake(); return; }
+  const w = G.cur.join('');
+  if ([...w].some(c => !VALID.has(c))) { toast('ひらがなだけ使えます'); shake(); return; }
+  if (DICT && !DICT.has(w) && !WORDS.includes(w)) { toast('辞書にないことばです'); shake(); return; }
+  if (G.guesses.includes(w)) { toast('もう試したことばです'); shake(); return; }
+  G.guesses.push(w); G.cur = []; romaji = '';
+  const won = w === G.answer, over = won || G.guesses.length >= TRIES;
+  if (over) { G.done = true; G.won = won; }
+  busy = true;
+  drawBoard(G.guesses.length - 1); drawInfo();
+  if (G.mode === 'daily') { store.daily = { day: G.day, guesses: G.guesses, done: G.done, won: G.won }; if (over) record(won); save(); }
+  snap();
+  setTimeout(() => {
+    busy = false; drawKb();
+    if (won) { showStamp(true); toast(['天才！','おみごと！','やったね！','ぎりぎり！'][G.guesses.length - 1]); }
+    else if (over) toast(`答えは「${G.answer}」でした`, 3200);
+    if (over) setTimeout(openStats, won ? 1400 : 1800);
+  }, 4 * 180 + 450);
+}
+function record(won) {
+  const s = store.stats; s.played++;
+  if (won) { s.wins++; s.dist[G.guesses.length - 1]++; s.streak = s.lastWin === G.day - 1 ? s.streak + 1 : 1; s.lastWin = G.day; s.max = Math.max(s.max, s.streak); }
+  else s.streak = 0;
+}
+
+// ローマ字入力（PC用）
+const RT = {};
+const V = 'aiueo';
+Object.entries({ '': 'あいうえお', k: 'かきくけこ', s: 'さしすせそ', t: 'たちつてと', n: 'なにぬねの', h: 'はひふへほ', m: 'まみむめも',
+  r: 'らりるれろ', g: 'がぎぐげご', z: 'ざじずぜぞ', d: 'だぢづでど', b: 'ばびぶべぼ', p: 'ぱぴぷぺぽ', x: 'ぁぃぅぇぉ', l: 'ぁぃぅぇぉ' })
+  .forEach(([k, s]) => [...s].forEach((c, i) => RT[k + V[i]] = c));
+Object.assign(RT, { ya: 'や', yu: 'ゆ', yo: 'よ', wa: 'わ', wo: 'を', nn: 'ん', "n'": 'ん', shi: 'し', chi: 'ち', tsu: 'つ', fu: 'ふ', ji: 'じ',
+  xya: 'ゃ', xyu: 'ゅ', xyo: 'ょ', lya: 'ゃ', lyu: 'ゅ', lyo: 'ょ', xtu: 'っ', ltu: 'っ', xtsu: 'っ', xwa: 'ゎ', '-': 'ー', va: 'ゔぁ', vu: 'ゔ' });
+[['k','き'],['g','ぎ'],['n','に'],['h','ひ'],['b','び'],['p','ぴ'],['m','み'],['r','り'],['s','し'],['z','じ'],['t','ち'],['c','ち'],['j','じ'],['d','ぢ']].forEach(([k, b]) => {
+  const pre = (k === 's' || k === 'c') ? [k + 'y', k + 'h'] : k === 'j' ? ['j', 'jy'] : k === 't' ? ['ty', 'ch'] : k === 'z' ? ['zy'] : [k + 'y'];
+  pre.forEach(p => { RT[p + 'a'] = b + 'ゃ'; RT[p + 'u'] = b + 'ゅ'; RT[p + 'o'] = b + 'ょ'; });
+});
+Object.assign(RT, { sha: 'しゃ', shu: 'しゅ', sho: 'しょ', cha: 'ちゃ', chu: 'ちゅ', cho: 'ちょ', ja: 'じゃ', ju: 'じゅ', jo: 'じょ', ye: 'いぇ', she: 'しぇ', je: 'じぇ', che: 'ちぇ', fa: 'ふぁ', fi: 'ふぃ', fe: 'ふぇ', fo: 'ふぉ', ti: 'ち', tu: 'つ', si: 'し', zi: 'じ', hu: 'ふ', di: 'ぢ', du: 'づ' });
+const PRE = new Set(); Object.keys(RT).forEach(k => { for (let i = 1; i <= k.length; i++) PRE.add(k.slice(0, i)); });
+function out(s) { [...s].forEach(type); }
+function roma(ch) {
+  if (G.done || busy) return;
+  romaji += ch;
+  for (let guard = 0; romaji && guard < 5; guard++) {
+    if (RT[romaji] && !(romaji === 'n')) { const s = RT[romaji]; romaji = ''; out(s); break; }
+    if (romaji.length >= 2 && romaji[0] === romaji[1] && !'aiueon'.includes(romaji[0])) { romaji = romaji.slice(1); out('っ'); continue; }
+    if (romaji[0] === 'n' && romaji.length >= 2 && !'aiueoyn\''.includes(romaji[1])) { romaji = romaji.slice(1); out('ん'); continue; }
+    if (!PRE.has(romaji)) { romaji = PRE.has(ch) ? ch : ''; continue; }
+    break;
+  }
+  drawBoard();
+}
+
+kb.addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  const k = b.dataset.k; romaji = '';
+  if (k === 'del') del(); else if (k === 'cyc') cyc(); else if (k === 'ent') enter(); else type(k);
+});
+addEventListener('keydown', e => {
+  if (e.metaKey || e.ctrlKey || e.altKey || document.querySelector('dialog[open]')) return;
+  if (e.key === 'Enter') { e.preventDefault(); enter(); }
+  else if (e.key === 'Backspace') { e.preventDefault(); del(); }
+  else if (/^[a-z'\-]$/i.test(e.key)) { e.preventDefault(); roma(e.key.toLowerCase()); }
+  else if (e.key.length === 1 && VALID.has(e.key)) { e.preventDefault(); type(e.key); }
+});
+
+// ---------- 成績・シェア ----------
+const EMO = { ok: '🟥', has: '🟨', near: '🟦', no: '⬜' };
+function shareText() {
+  const head = G.mode === 'daily' ? `ヨモジ 第${puzzleNo(G.day)}回 ${G.won ? G.guesses.length : 'X'}/${TRIES}` : `ヨモジ 練習 ${G.won ? G.guesses.length : 'X'}/${TRIES}`;
+  const grid = G.guesses.map(g => judge(g, G.answer).map(r => EMO[r]).join('')).join('\n');
+  const url = /^https?:/.test(location.protocol) && !/claude|anthropic/.test(location.host) ? '\n' + location.href.split('#')[0] : '';
+  return `${head}\n${grid}\n#ヨモジ${url}`;
+}
+function openStats() {
+  const s = store.stats, d = $('dStats');
+  $('sTitle').textContent = G.done ? (G.won ? 'おみごと！' : 'ざんねん…') : '成績';
+  $('sAnswer').innerHTML = G.done ? `<p class="answer">${G.mode === 'daily' ? '今日' : 'この問題'}の答え<b>${G.answer}</b></p>` : '';
+  const rate = s.played ? Math.round(s.wins / s.played * 100) : 0;
+  $('sNums').innerHTML = [[s.played, '遊んだ回数'], [rate + '%', '正解率'], [s.streak, '連続正解'], [s.max, '最長連続']]
+    .map(([n, l]) => `<div><b>${n}</b><span>${l}</span></div>`).join('');
+  const dist = s.dist.slice(0, TRIES), mx = Math.max(1, ...dist);
+  const me = G.mode === 'daily' && G.won ? G.guesses.length - 1 : -1;
+  $('sDist').innerHTML = dist.map((n, i) => `<div><span>${i + 1}</span><s class="${i === me ? 'me' : ''}" style="width:${Math.max(8, n / mx * 100)}%">${n}</s></div>`).join('');
+  let acts = '';
+  if (G.done) {
+    acts += `<button class="btn-shu" type="button" id="aCopy">結果をコピー</button>`;
+    acts += `<a class="btn-ink" id="aX" target="_blank" rel="noopener" href="https://x.com/intent/post?text=${encodeURIComponent(shareText())}">Xでシェア</a>`;
+  }
+  acts += G.mode === 'daily' ? `<button class="btn-key" type="button" id="aPrac">練習で遊ぶ</button>` : `<button class="btn-key" type="button" id="aPrac">練習をもう1問</button>`;
+  $('sActs').innerHTML = acts;
+  $('copybox').style.display = 'none';
+  d.showModal(); tick();
+}
+$('sActs').addEventListener('click', e => {
+  const id = e.target.id;
+  if (id === 'aCopy') {
+    const t = shareText();
+    Promise.resolve().then(() => navigator.clipboard.writeText(t)).then(() => toast('コピーしました'), () => {
+      const b = $('copybox'); b.value = t; b.style.display = 'block'; b.select(); toast('下の文字を長押しでコピーしてね');
+    });
+  } else if (id === 'aPrac') { $('dStats').close(); G = newPractice(); romaji = ''; drawAll(); snap(); }
+});
+function tick() {
+  const d = $('dStats'); if (!d.open) return;
+  const ms = (today() + 1) * DAY - JST - Date.now(), s = Math.max(0, Math.floor(ms / 1000));
+  const p = n => String(n).padStart(2, '0');
+  $('sNext').innerHTML = `次の問題まで <b>${p(Math.floor(s / 3600))}:${p(Math.floor(s / 60) % 60)}:${p(s % 60)}</b>`;
+  setTimeout(tick, 1000);
+}
+
+document.querySelectorAll('dialog').forEach(d => {
+  d.addEventListener('click', e => { if (e.target === d || e.target.closest('[data-close]')) d.close(); });
+});
+$('bHelp').onclick = () => $('dHelp').showModal();
+$('bStats').onclick = openStats;
+$('bMode').onclick = () => { G = G.mode === 'daily' ? newPractice() : newDaily(); romaji = ''; drawAll(); snap(); };
+$('dHelp').addEventListener('close', () => { store.seenHelp = true; save(); });
+
+// 日付が変わったら今日の問題へ
+setInterval(() => { if (G.mode === 'daily' && G.day !== today() && !busy) { G = newDaily(); drawAll(); } }, 30000);
+
+// ---------- 起動（更新時も途中の状態を戻す） ----------
+function snap() { window.claude?.hot?.snapshot?.(() => ({ G })); }
+function start(data) {
+  const h = data && data.G;
+  G = h && h.mode === 'practice' && h.answer ? { ...h, cur: h.cur || [] } : newDaily();
+  if (h && h.mode === 'daily' && G.day === h.day) G.cur = h.cur || [];
+  drawAll();
+  if (G.done && G.won) showStamp(true);
+  snap();
+  if (!store.seenHelp) $('dHelp').showModal();
+}
+window.claude?.hot?.ready ? window.claude.hot.ready(start) : start(window.claude?.hot?.data ?? {});
+window.__yomoji = { judge, WORDS, answerFor, today, dict: () => DICT };
+}
+</script>
+</body>
+</html>
